@@ -127,7 +127,7 @@ class ProjectDetails:
                     _client=None,
                 )
 
-                if (rev := data.sequence_revision):
+                if rev := data.sequence_revision:
                     sequence_revision = flix_types.SequenceRevision(
                         revision_number=rev.id,
                         published=rev.published,
