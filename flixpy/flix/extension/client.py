@@ -285,7 +285,7 @@ class Extension:
         await self.sio.emit("subscribe", data=events.to_dict())
 
         # update the client actions if any were set while the extension was disconnected
-        if self._pending_actions != None:
+        if self._pending_actions is not None:
             await self.set_actions(self._pending_actions)
 
     async def _on_disconnect(self) -> None:
@@ -394,7 +394,7 @@ class Extension:
 
         from .extension_api.api.api_registration import registration_controller_register_client
 
-        # tegister the pending action list, if set_actions was called before we were able to register
+        # tegister the pending action list, if set_actions was called before registration
         actions = self._pending_actions or self.actions
 
         resp = _assert_response(
