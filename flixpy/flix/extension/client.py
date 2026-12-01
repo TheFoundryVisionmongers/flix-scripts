@@ -212,6 +212,7 @@ class Extension:
         self._register_events()
         self._queues = weakref.WeakSet[EventQueue[types.Event]]()
         self._connection_task: asyncio.Task[None] | None = None
+        self._pending_actions: list[types.ActionRegistration] | None = None
 
     def _reset_status(self) -> None:
         self.online = False
@@ -282,6 +283,10 @@ class Extension:
 
         # skip the online check when emitting the subscriptions after the initial connection
         await self.sio.emit("subscribe", data=events.to_dict())
+
+        # update the client actions if any were set while the extension was disconnected
+        if self._pending_actions != None:
+            await self.set_actions(self._pending_actions)
 
     async def _on_disconnect(self) -> None:
         logger.warning("disconnected from Flix Client")
@@ -389,6 +394,9 @@ class Extension:
 
         from .extension_api.api.api_registration import registration_controller_register_client
 
+        # tegister the pending action list, if set_actions was called before we were able to register
+        actions = self._pending_actions or self.actions
+
         resp = _assert_response(
             models.RegistrationResponse,
             await registration_controller_register_client.asyncio_detailed(
@@ -398,7 +406,7 @@ class Extension:
                     client_uid=self.client_uid,
                     version=self.version or api_types.UNSET,
                     log_paths=self.log_paths or api_types.UNSET,
-                    actions=[action.to_model() for action in self.actions]
+                    actions=[action.to_model() for action in actions]
                     if self.actions
                     else api_types.UNSET,
                     icon_svg=self.icon_svg or api_types.UNSET,
@@ -406,6 +414,9 @@ class Extension:
                 ),
             ),
         )
+
+        # clear any pending actions now that we've updated the action list during registration
+        self._pending_actions = None
 
         self._registered_client = extension_api.AuthenticatedClient(self.base_url, resp.token)
         return self._registered_client
@@ -596,6 +607,9 @@ class Extension:
             registration_controller_set_client_actions,
         )
 
+        # cache the requested actions in a pending list in case the action update request fails
+        self._pending_actions = actions
+
         resp = _assert_response(
             models.ActionsUpdateResponse,
             await registration_controller_set_client_actions.asyncio_detailed(
@@ -608,6 +622,7 @@ class Extension:
 
         # keep the stored actions in step, so that re-registering uses the latest list
         self.actions = [types.ActionRegistration.from_dict(action) for action in resp.actions]
+        self._pending_actions = None
         return self.actions
 
     async def get_panels(
