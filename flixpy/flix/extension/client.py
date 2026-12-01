@@ -223,6 +223,10 @@ class Extension:
         try:
             self.panel_browser_status = await self.get_status()
             self.project = await self.get_project_details()
+
+            # update the client actions if any were set while the extension was disconnected
+            if self._pending_actions is not None:
+                self.set_actions(self._pending_actions)
         except (errors.FlixError, httpx.HTTPError) as e:
             logger.warning("couldn't update Flix Client status on connect: %s", e)
 
@@ -283,10 +287,6 @@ class Extension:
 
         # skip the online check when emitting the subscriptions after the initial connection
         await self.sio.emit("subscribe", data=events.to_dict())
-
-        # update the client actions if any were set while the extension was disconnected
-        if self._pending_actions is not None:
-            await self.set_actions(self._pending_actions)
 
     async def _on_disconnect(self) -> None:
         logger.warning("disconnected from Flix Client")
