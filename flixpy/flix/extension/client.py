@@ -226,7 +226,7 @@ class Extension:
 
             # update the client actions if any were set while the extension was disconnected
             if self._pending_actions is not None:
-                self.set_actions(self._pending_actions)
+                await self.set_actions(self._pending_actions)
         except (errors.FlixError, httpx.HTTPError) as e:
             logger.warning("couldn't update Flix Client status on connect: %s", e)
 
