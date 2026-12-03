@@ -6,7 +6,7 @@ import asyncio
 import logging
 import warnings
 import weakref
-from collections.abc import AsyncIterable, AsyncIterator, Coroutine, Iterable, Mapping
+from collections.abc import AsyncIterable, AsyncIterator, Iterable, Mapping
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 
@@ -86,20 +86,21 @@ class EventQueue(AsyncIterable[_ET_co]):
 
     def __init__(self, ext: Extension, *event_types: type[_ET_co]) -> None:
         self._ext = ext
-        self._queue: asyncio.Queue[types.Event] | None = asyncio.Queue()
+        self._queue: asyncio.Queue[types.Event] = asyncio.Queue()
         self._event_types = event_types
 
         self._done = asyncio.Future[None]()
         self._ext.register_queue(self)
 
     def put(self, event: types.Event) -> None:
-        if self._queue is not None:
+        if not self._done.done():
             self._queue.put_nowait(event)
 
     def close(self) -> None:
-        self._ext.unregister_queue(self)
-        self._done.cancel()
-        self._queue = None
+        if not self._done.done():
+            self._ext.unregister_queue(self)
+            self._done.set_result(None)
+            self._queue = asyncio.Queue()
 
     async def __aenter__(self) -> EventQueue[_ET_co]:
         return self
@@ -112,31 +113,35 @@ class EventQueue(AsyncIterable[_ET_co]):
     ) -> None:
         self.close()
 
-    async def _until_cancelled(self, cor: Coroutine[Any, Any, T]) -> T:
-        """Cancel a coroutine if this EventQueue is closed."""
-        task = asyncio.create_task(cor)
-
-        def _cancel(_: asyncio.Future[None]) -> None:
-            task.cancel()
-
-        self._done.add_done_callback(_cancel)
-        try:
-            return await task
-        finally:
-            self._done.remove_done_callback(_cancel)
-
     async def __aiter__(self) -> AsyncIterator[_ET_co]:
-        while self._queue is not None:
+        # helper to create a Task[None] from a Queue.get() coroutine
+        # so we can pass [Task[None], Future[None]] to asyncio.wait
+        # instead of [Task[Event], Future[None]], as mypy complains otherwise
+        async def _read_into(dst: asyncio.Future[types.Event]) -> None:
+            dst.set_result(await self._queue.get())
+
+        while not self._done.done():
+            event_future = asyncio.Future[types.Event]()
+            get_task = asyncio.ensure_future(_read_into(event_future))
+
+            # let cancellations propagate to the caller
             try:
-                event = await self._until_cancelled(self._queue.get())
-            except asyncio.CancelledError:
-                break
+                await asyncio.wait([self._done, get_task], return_when=asyncio.FIRST_COMPLETED)
+            finally:
+                # avoid leaking the task if _done completed;
+                # this is a no-op if it was get_task that completed
+                get_task.cancel()
 
-            if isinstance(event, self._event_types):
+            # at this point, either _done or get_task completed,
+            # and the wait() was *not* cancelled externally.
+            # if _done did not complete, then get_task must have
+            # completed and populated event_future.
+            if (
+                not self._done.done()
+                and (event := event_future.result())
+                and isinstance(event, self._event_types)
+            ):
                 yield event
-
-            if self._queue is not None:
-                self._queue.task_done()
 
 
 class Extension:
