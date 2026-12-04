@@ -120,9 +120,18 @@ class MessageSigner(grpc.aio.StreamStreamClientInterceptor):
         client_call_details: ClientCallDetails,
         request_iterator: AsyncIterable[_TRequest] | Iterable[_TRequest],
     ) -> AsyncIterator[_TResponse] | StreamStreamCall[_TRequest, _TResponse]:
+        # workaround for method being incorrectly annotated as `str`
+        # in the typeshed stubs, even though it's actually `bytes`;
+        # written to ensure that this code starts complaining if the
+        # typeshed stubs are updated, so that this workaround can be removed
+        method: str = client_call_details.method
+        method_bytes = cast("str | bytes", method)
+        if isinstance(method_bytes, str):
+            method_bytes = method_bytes.encode()
+
         time = signing.get_time_rfc3999()
-        message = f"{client_call_details.method}{time}"
-        signature = signing.signature(message.encode(), self._access_key.secret_access_key)
+        message = method_bytes + time.encode()
+        signature = signing.signature(message, self._access_key.secret_access_key)
         if client_call_details.metadata is not None:
             client_call_details.metadata.add("fnauth", f"{self._access_key.id}:{signature}")
             client_call_details.metadata.add("time", time)
@@ -136,7 +145,7 @@ def get_channel(hostname: str, port: int, access_key: client.AccessKey) -> grpc.
         target,
         grpc.ssl_channel_credentials(certificate),
         [("grpc.ssl_target_name_override", name) for name in names],
-        interceptors=[cast("grpc.aio.ClientInterceptor", MessageSigner(access_key))],
+        interceptors=[MessageSigner(access_key)],
     )
 
 
