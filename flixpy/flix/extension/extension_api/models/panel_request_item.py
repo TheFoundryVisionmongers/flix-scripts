@@ -29,7 +29,10 @@ class PanelRequestItem:
     """ 
         Attributes:
             path (str): The file path to upload. Example: /path/to/file/1.psd.
-            panel_id (int | Unset): The ID of the panel that should be updated. Example: 15.
+            panel_id (int | Unset): The ID of the panel that should be updated. Will be used as a fallback if `panelUid` is
+                not specified. Example: 15.
+            panel_uid (int | Unset): The global ID of the panel that should be updated. Takes precedence over `panelId` if
+                both are specified. Example: 15.
             duration (int | Unset): Duration is the number of frames this instance of [PanelRevision] has, within this
                 [Shot].
             trim_in_frame (int | Unset): TrimInFrame is the trim in of this panel revision in a given sequence revision if
@@ -60,6 +63,7 @@ class PanelRequestItem:
 
     path: str
     panel_id: int | Unset = UNSET
+    panel_uid: int | Unset = UNSET
     duration: int | Unset = UNSET
     trim_in_frame: int | Unset = UNSET
     trim_out_frame: int | Unset = UNSET
@@ -83,6 +87,8 @@ class PanelRequestItem:
         path = self.path
 
         panel_id = self.panel_id
+
+        panel_uid = self.panel_uid
 
         duration = self.duration
 
@@ -123,6 +129,8 @@ class PanelRequestItem:
         })
         if panel_id is not UNSET:
             field_dict["panelId"] = panel_id
+        if panel_uid is not UNSET:
+            field_dict["panelUid"] = panel_uid
         if duration is not UNSET:
             field_dict["duration"] = duration
         if trim_in_frame is not UNSET:
@@ -157,6 +165,8 @@ class PanelRequestItem:
         path = d.pop("path")
 
         panel_id = d.pop("panelId", UNSET)
+
+        panel_uid = d.pop("panelUid", UNSET)
 
         duration = d.pop("duration", UNSET)
 
@@ -207,6 +217,7 @@ class PanelRequestItem:
         panel_request_item = cls(
             path=path,
             panel_id=panel_id,
+            panel_uid=panel_uid,
             duration=duration,
             trim_in_frame=trim_in_frame,
             trim_out_frame=trim_out_frame,

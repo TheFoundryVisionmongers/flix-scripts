@@ -24,12 +24,14 @@ class PanelTrackRequest:
         Attributes:
             show_id (int): The ID of the show the tracked panel belongs to. Example: 1.
             sequence_id (int): The ID of the sequence the tracked panel belongs to. Example: 12.
-            panel_id (int): The ID of the panel that is being tracked. Example: 1234.
+            panel_id (int): The local ID of the panel that is being tracked. Default: 0. Example: 1234.
+            panel_uid (int): The global ID of the panel that is being tracked. Default: 0. Example: 1234.
      """
 
     show_id: int
     sequence_id: int
-    panel_id: int
+    panel_id: int = 0
+    panel_uid: int = 0
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
 
@@ -43,6 +45,8 @@ class PanelTrackRequest:
 
         panel_id = self.panel_id
 
+        panel_uid = self.panel_uid
+
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -50,6 +54,7 @@ class PanelTrackRequest:
             "showId": show_id,
             "sequenceId": sequence_id,
             "panelId": panel_id,
+            "panelUid": panel_uid,
         })
 
         return field_dict
@@ -65,10 +70,13 @@ class PanelTrackRequest:
 
         panel_id = d.pop("panelId")
 
+        panel_uid = d.pop("panelUid")
+
         panel_track_request = cls(
             show_id=show_id,
             sequence_id=sequence_id,
             panel_id=panel_id,
+            panel_uid=panel_uid,
         )
 
 

@@ -33,6 +33,9 @@ class OpenFilePanelData:
             revision_id (int):
             asset_id (int):
             is_animated (bool):
+            panel_id (int | Unset):
+            panel_uid (int | Unset):
+            revision_uid (int | Unset):
             source_file (OpenSourceFileData | Unset):
             annotation_asset_id (int | Unset):
             shot_id (int | Unset):
@@ -47,6 +50,9 @@ class OpenFilePanelData:
     revision_id: int
     asset_id: int
     is_animated: bool
+    panel_id: int | Unset = UNSET
+    panel_uid: int | Unset = UNSET
+    revision_uid: int | Unset = UNSET
     source_file: OpenSourceFileData | Unset = UNSET
     annotation_asset_id: int | Unset = UNSET
     shot_id: int | Unset = UNSET
@@ -73,6 +79,12 @@ class OpenFilePanelData:
         asset_id = self.asset_id
 
         is_animated = self.is_animated
+
+        panel_id = self.panel_id
+
+        panel_uid = self.panel_uid
+
+        revision_uid = self.revision_uid
 
         source_file: dict[str, Any] | Unset = UNSET
         if not isinstance(self.source_file, Unset):
@@ -109,6 +121,12 @@ class OpenFilePanelData:
             "assetId": asset_id,
             "isAnimated": is_animated,
         })
+        if panel_id is not UNSET:
+            field_dict["panelId"] = panel_id
+        if panel_uid is not UNSET:
+            field_dict["panelUid"] = panel_uid
+        if revision_uid is not UNSET:
+            field_dict["revisionUid"] = revision_uid
         if source_file is not UNSET:
             field_dict["sourceFile"] = source_file
         if annotation_asset_id is not UNSET:
@@ -143,6 +161,12 @@ class OpenFilePanelData:
         asset_id = d.pop("assetId")
 
         is_animated = d.pop("isAnimated")
+
+        panel_id = d.pop("panelId", UNSET)
+
+        panel_uid = d.pop("panelUid", UNSET)
+
+        revision_uid = d.pop("revisionUid", UNSET)
 
         _source_file = d.pop("sourceFile", UNSET)
         source_file: OpenSourceFileData | Unset
@@ -190,6 +214,9 @@ class OpenFilePanelData:
             revision_id=revision_id,
             asset_id=asset_id,
             is_animated=is_animated,
+            panel_id=panel_id,
+            panel_uid=panel_uid,
+            revision_uid=revision_uid,
             source_file=source_file,
             annotation_asset_id=annotation_asset_id,
             shot_id=shot_id,
