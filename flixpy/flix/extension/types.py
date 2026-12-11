@@ -214,11 +214,11 @@ class ClientPingEvent(ClientEvent):
 @dataclasses.dataclass
 class ActionEventPanel:
     panel_id: int
-    panel_uid: int | None = None
     panel_revision: int
-    panel_revision_uid: int | None = None
     path: str
     metadata: dict[str, str]
+    panel_uid: int | None = None
+    panel_revision_uid: int | None = None
 
     @classmethod
     def from_dict(cls, data: models.ActionEventPanelResponse) -> Self:
@@ -409,10 +409,10 @@ class ProjectIds:
 @dataclasses.dataclass
 class PanelSelection:
     id: int
-    uid: int | None = None
     revision_id: int
-    revision_uid: int | None = None
     index: int
+    uid: int | None = None
+    revision_uid: int | None = None
 
     @classmethod
     def from_dict(cls, data: models.PanelSelectionResponse) -> Self:
@@ -488,10 +488,8 @@ class StatusEvent(PanelBrowserStatus, ClientEvent):
 @dataclasses.dataclass
 class OpenPanelData:
     panel_id: int
-    panel_uid: int | None = None
     panel_index: int
     revision_id: int
-    revision_uid: int | None = None
     asset_id: int
     is_animated: bool
     source_file_asset_id: int | None
@@ -501,6 +499,8 @@ class OpenPanelData:
     origin_sbp: dict[str, Any] | None
     keyframes: list[dict[str, Any]] | None
     shot_name: str | None
+    panel_uid: int | None = None
+    revision_uid: int | None = None
 
     @classmethod
     def from_dict(cls, data: models.OpenFilePanelData) -> Self:
