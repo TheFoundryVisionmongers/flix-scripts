@@ -27,12 +27,14 @@ class ProjectIdsDto:
             episode_id (int | Unset):
             sequence_id (int | Unset):
             sequence_revision_id (int | Unset):
+            sequence_revision_uid (int | Unset):
      """
 
     show_id: int | Unset = UNSET
     episode_id: int | Unset = UNSET
     sequence_id: int | Unset = UNSET
     sequence_revision_id: int | Unset = UNSET
+    sequence_revision_uid: int | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
 
@@ -48,6 +50,8 @@ class ProjectIdsDto:
 
         sequence_revision_id = self.sequence_revision_id
 
+        sequence_revision_uid = self.sequence_revision_uid
+
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -61,6 +65,8 @@ class ProjectIdsDto:
             field_dict["sequenceId"] = sequence_id
         if sequence_revision_id is not UNSET:
             field_dict["sequenceRevisionId"] = sequence_revision_id
+        if sequence_revision_uid is not UNSET:
+            field_dict["sequenceRevisionUid"] = sequence_revision_uid
 
         return field_dict
 
@@ -77,11 +83,14 @@ class ProjectIdsDto:
 
         sequence_revision_id = d.pop("sequenceRevisionId", UNSET)
 
+        sequence_revision_uid = d.pop("sequenceRevisionUid", UNSET)
+
         project_ids_dto = cls(
             show_id=show_id,
             episode_id=episode_id,
             sequence_id=sequence_id,
             sequence_revision_id=sequence_revision_id,
+            sequence_revision_uid=sequence_revision_uid,
         )
 
 

@@ -109,12 +109,12 @@ def sync_detailed(
 
     - `range=2,5`: only the panels placed between 2nd and 5th panels (including 2nd and 5th)
 
-    - `panel_ids=1,2,3`: only the panels with the given ids
+    - `panel_ids=1,2,3`: only the panels with the given local ids
 
-    - `selected=true&panel_ids=1,2,3`: only the selected panels whose ids are in the list
+    - `selected=true&panel_ids=1,2,3`: only the selected panels whose local ids are in the list
 
     - `selected=true&range=2,5&panel_ids=1,2,3`: only the selected panels, positioned between 2nd and
-    5th panels whose ids are in the list
+    5th panels whose local ids are in the list
 
     Returns list of update results, each including panel id and updated metadata.
 
@@ -174,12 +174,12 @@ def sync(
 
     - `range=2,5`: only the panels placed between 2nd and 5th panels (including 2nd and 5th)
 
-    - `panel_ids=1,2,3`: only the panels with the given ids
+    - `panel_ids=1,2,3`: only the panels with the given local ids
 
-    - `selected=true&panel_ids=1,2,3`: only the selected panels whose ids are in the list
+    - `selected=true&panel_ids=1,2,3`: only the selected panels whose local ids are in the list
 
     - `selected=true&range=2,5&panel_ids=1,2,3`: only the selected panels, positioned between 2nd and
-    5th panels whose ids are in the list
+    5th panels whose local ids are in the list
 
     Returns list of update results, each including panel id and updated metadata.
 
@@ -234,12 +234,12 @@ async def asyncio_detailed(
 
     - `range=2,5`: only the panels placed between 2nd and 5th panels (including 2nd and 5th)
 
-    - `panel_ids=1,2,3`: only the panels with the given ids
+    - `panel_ids=1,2,3`: only the panels with the given local ids
 
-    - `selected=true&panel_ids=1,2,3`: only the selected panels whose ids are in the list
+    - `selected=true&panel_ids=1,2,3`: only the selected panels whose local ids are in the list
 
     - `selected=true&range=2,5&panel_ids=1,2,3`: only the selected panels, positioned between 2nd and
-    5th panels whose ids are in the list
+    5th panels whose local ids are in the list
 
     Returns list of update results, each including panel id and updated metadata.
 
@@ -299,12 +299,12 @@ async def asyncio(
 
     - `range=2,5`: only the panels placed between 2nd and 5th panels (including 2nd and 5th)
 
-    - `panel_ids=1,2,3`: only the panels with the given ids
+    - `panel_ids=1,2,3`: only the panels with the given local ids
 
-    - `selected=true&panel_ids=1,2,3`: only the selected panels whose ids are in the list
+    - `selected=true&panel_ids=1,2,3`: only the selected panels whose local ids are in the list
 
     - `selected=true&range=2,5&panel_ids=1,2,3`: only the selected panels, positioned between 2nd and
-    5th panels whose ids are in the list
+    5th panels whose local ids are in the list
 
     Returns list of update results, each including panel id and updated metadata.
 

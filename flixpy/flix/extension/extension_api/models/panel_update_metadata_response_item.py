@@ -25,7 +25,8 @@ T = TypeVar("T", bound="PanelUpdateMetadataResponseItem")
 class PanelUpdateMetadataResponseItem:
     """ 
         Attributes:
-            id (int): The panel ID against which this metadata item is associated.
+            panel_id (int): The local panel ID against which this metadata item is associated.
+            panel_uid (int): The global panel ID against which this metadata item is associated.
             metadata (PanelUpdateMetadataResponseItemMetadata): Arbitrary key-value metadata to merge into the entity. Each
                 value must be a string, or `null` to delete that key.
 
@@ -35,7 +36,8 @@ class PanelUpdateMetadataResponseItem:
                 Example: {'com.myextension:status': 'inprogress', 'com.myextension:tag': None}.
      """
 
-    id: int
+    panel_id: int
+    panel_uid: int
     metadata: PanelUpdateMetadataResponseItemMetadata
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -45,7 +47,9 @@ class PanelUpdateMetadataResponseItem:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.panel_update_metadata_response_item_metadata import PanelUpdateMetadataResponseItemMetadata # noqa: PLC0415
-        id = self.id
+        panel_id = self.panel_id
+
+        panel_uid = self.panel_uid
 
         metadata = self.metadata.to_dict()
 
@@ -53,7 +57,8 @@ class PanelUpdateMetadataResponseItem:
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({
-            "id": id,
+            "panelId": panel_id,
+            "panelUid": panel_uid,
             "metadata": metadata,
         })
 
@@ -65,7 +70,9 @@ class PanelUpdateMetadataResponseItem:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.panel_update_metadata_response_item_metadata import PanelUpdateMetadataResponseItemMetadata # noqa: PLC0415
         d = dict(src_dict)
-        id = d.pop("id")
+        panel_id = d.pop("panelId")
+
+        panel_uid = d.pop("panelUid")
 
         metadata = PanelUpdateMetadataResponseItemMetadata.from_dict(d.pop("metadata"))
 
@@ -73,7 +80,8 @@ class PanelUpdateMetadataResponseItem:
 
 
         panel_update_metadata_response_item = cls(
-            id=id,
+            panel_id=panel_id,
+            panel_uid=panel_uid,
             metadata=metadata,
         )
 

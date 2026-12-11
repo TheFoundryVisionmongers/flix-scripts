@@ -27,13 +27,15 @@ T = TypeVar("T", bound="SequenceRevisionDetailsDto")
 class SequenceRevisionDetailsDto:
     """ 
         Attributes:
-            id (int): The Flix identifier for the sequence revision.
+            id (int): The unique identifier for the sequence revision within the current sequence.
             created_date (datetime.datetime | None): The date the sequence revision was created.
             owner (str): The user that created the sequence revision.
             published (bool): Whether this sequence revision has been published to editorial.
             comment (str): Any comment added to the sequence revision when saving.
             shot_names (list[str]): The list of shot names included in the sequence revision, derived from the named shots
                 of the panels in the sequence revision.
+            revision_id (int | Unset): The unique identifier for the sequence revision within the current sequence.
+            revision_uid (int | Unset): The global Flix identifier for the sequence revision.
             metadata (SequenceRevisionDetailsDtoMetadata | Unset): Arbitrary key-value metadata to merge into the entity.
                 Each value must be a string, or `null` to delete that key.
 
@@ -49,6 +51,8 @@ class SequenceRevisionDetailsDto:
     published: bool
     comment: str
     shot_names: list[str]
+    revision_id: int | Unset = UNSET
+    revision_uid: int | Unset = UNSET
     metadata: SequenceRevisionDetailsDtoMetadata | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -76,6 +80,10 @@ class SequenceRevisionDetailsDto:
 
 
 
+        revision_id = self.revision_id
+
+        revision_uid = self.revision_uid
+
         metadata: dict[str, Any] | Unset = UNSET
         if not isinstance(self.metadata, Unset):
             metadata = self.metadata.to_dict()
@@ -91,6 +99,10 @@ class SequenceRevisionDetailsDto:
             "comment": comment,
             "shotNames": shot_names,
         })
+        if revision_id is not UNSET:
+            field_dict["revisionId"] = revision_id
+        if revision_uid is not UNSET:
+            field_dict["revisionUid"] = revision_uid
         if metadata is not UNSET:
             field_dict["metadata"] = metadata
 
@@ -131,6 +143,10 @@ class SequenceRevisionDetailsDto:
         shot_names = cast(list[str], d.pop("shotNames"))
 
 
+        revision_id = d.pop("revisionId", UNSET)
+
+        revision_uid = d.pop("revisionUid", UNSET)
+
         _metadata = d.pop("metadata", UNSET)
         metadata: SequenceRevisionDetailsDtoMetadata | Unset
         if isinstance(_metadata,  Unset) or _metadata is None:
@@ -148,6 +164,8 @@ class SequenceRevisionDetailsDto:
             published=published,
             comment=comment,
             shot_names=shot_names,
+            revision_id=revision_id,
+            revision_uid=revision_uid,
             metadata=metadata,
         )
 

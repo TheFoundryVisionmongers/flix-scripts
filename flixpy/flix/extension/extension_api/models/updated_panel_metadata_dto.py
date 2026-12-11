@@ -25,12 +25,14 @@ T = TypeVar("T", bound="UpdatedPanelMetadataDto")
 class UpdatedPanelMetadataDto:
     """ 
         Attributes:
-            id (int):
+            panel_id (int):
+            panel_uid (int):
             metadata (UpdatedPanelMetadataDtoMetadata): Arbitrary key-value metadata for the panel. Example:
                 {'ftrack:sequence_id': '9402'}.
      """
 
-    id: int
+    panel_id: int
+    panel_uid: int
     metadata: UpdatedPanelMetadataDtoMetadata
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -40,7 +42,9 @@ class UpdatedPanelMetadataDto:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.updated_panel_metadata_dto_metadata import UpdatedPanelMetadataDtoMetadata # noqa: PLC0415
-        id = self.id
+        panel_id = self.panel_id
+
+        panel_uid = self.panel_uid
 
         metadata = self.metadata.to_dict()
 
@@ -48,7 +52,8 @@ class UpdatedPanelMetadataDto:
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({
-            "id": id,
+            "panelId": panel_id,
+            "panelUid": panel_uid,
             "metadata": metadata,
         })
 
@@ -60,7 +65,9 @@ class UpdatedPanelMetadataDto:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.updated_panel_metadata_dto_metadata import UpdatedPanelMetadataDtoMetadata # noqa: PLC0415
         d = dict(src_dict)
-        id = d.pop("id")
+        panel_id = d.pop("panelId")
+
+        panel_uid = d.pop("panelUid")
 
         metadata = UpdatedPanelMetadataDtoMetadata.from_dict(d.pop("metadata"))
 
@@ -68,7 +75,8 @@ class UpdatedPanelMetadataDto:
 
 
         updated_panel_metadata_dto = cls(
-            id=id,
+            panel_id=panel_id,
+            panel_uid=panel_uid,
             metadata=metadata,
         )
 

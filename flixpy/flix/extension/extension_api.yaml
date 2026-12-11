@@ -250,11 +250,11 @@ paths:
 
         - `range=2,5`: only the panels placed between 2nd and 5th panels (including 2nd and 5th)
 
-        - `panel_ids=1,2,3`: only the panels with the given ids
+        - `panel_ids=1,2,3`: only the panels with the given local ids
 
-        - `selected=true&panel_ids=1,2,3`: only the selected panels whose ids are in the list
+        - `selected=true&panel_ids=1,2,3`: only the selected panels whose local ids are in the list
 
-        - `selected=true&range=2,5&panel_ids=1,2,3`: only the selected panels, positioned between 2nd and 5th panels whose ids are in the list
+        - `selected=true&range=2,5&panel_ids=1,2,3`: only the selected panels, positioned between 2nd and 5th panels whose local ids are in the list
       operationId: PanelController_get
       parameters:
         - name: selected
@@ -272,7 +272,7 @@ paths:
         - name: panel_ids
           required: false
           in: query
-          description: A list of panel ids to fetch. Provided ids must be positive integers.
+          description: A list of local panel ids to fetch. Provided ids must be positive integers.
           schema:
             example: panel_ids=1,2,3
       responses:
@@ -356,11 +356,11 @@ paths:
 
         - `range=2,5`: only the panels placed between 2nd and 5th panels (including 2nd and 5th)
 
-        - `panel_ids=1,2,3`: only the panels with the given ids
+        - `panel_ids=1,2,3`: only the panels with the given local ids
 
-        - `selected=true&panel_ids=1,2,3`: only the selected panels whose ids are in the list
+        - `selected=true&panel_ids=1,2,3`: only the selected panels whose local ids are in the list
 
-        - `selected=true&range=2,5&panel_ids=1,2,3`: only the selected panels, positioned between 2nd and 5th panels whose ids are in the list
+        - `selected=true&range=2,5&panel_ids=1,2,3`: only the selected panels, positioned between 2nd and 5th panels whose local ids are in the list
 
         Returns list of update results, each including panel id and updated metadata.
       operationId: PanelController_updateMetadata
@@ -380,7 +380,7 @@ paths:
         - name: panel_ids
           required: false
           in: query
-          description: A list of panel ids to fetch. Provided ids must be positive integers.
+          description: A list of local panel ids to fetch. Provided ids must be positive integers.
           schema:
             example: panel_ids=1,2,3
       requestBody:
@@ -803,7 +803,11 @@ components:
       properties:
         panelId:
           type: integer
+        panelUid:
+          type: integer
         panelRevision:
+          type: integer
+        panelRevisionUid:
           type: integer
         metadata:
           type: object
@@ -865,6 +869,8 @@ components:
         sequenceId:
           type: integer
         sequenceRevisionId:
+          type: integer
+        sequenceRevisionUid:
           type: integer
     OpenSourceFileData:
       type: object
@@ -972,9 +978,16 @@ components:
       properties:
         id:
           type: integer
+          deprecated: true
+        panelId:
+          type: integer
+        panelUid:
+          type: integer
         index:
           type: integer
         revisionId:
+          type: integer
+        revisionUid:
           type: integer
         assetId:
           type: integer
@@ -1068,7 +1081,9 @@ components:
     UpdatedPanelMetadataDto:
       type: object
       properties:
-        id:
+        panelId:
+          type: integer
+        panelUid:
           type: integer
         metadata:
           type: object
@@ -1078,7 +1093,8 @@ components:
           example:
             ftrack:sequence_id: '9402'
       required:
-        - id
+        - panelId
+        - panelUid
         - metadata
     PanelMetadataUpdateEvent:
       type: object
@@ -1215,7 +1231,14 @@ components:
       properties:
         id:
           type: integer
-          description: The Flix identifier for the sequence revision.
+          description: The unique identifier for the sequence revision within the current sequence.
+          deprecated: true
+        revisionId:
+          type: integer
+          description: The unique identifier for the sequence revision within the current sequence.
+        revisionUid:
+          type: integer
+          description: The global Flix identifier for the sequence revision.
         metadata:
           type: object
           additionalProperties:
@@ -1408,7 +1431,11 @@ components:
       properties:
         panelId:
           type: integer
-          description: The ID of the panel that should be updated.
+          description: The ID of the panel that should be updated. Will be used as a fallback if `panelUid` is not specified.
+          example: 15
+        panelUid:
+          type: integer
+          description: The global ID of the panel that should be updated. Takes precedence over `panelId` if both are specified.
           example: 15
         duration:
           type: integer
@@ -1602,10 +1629,16 @@ components:
       properties:
         panelId:
           type: integer
-          description: The identifier of this panel.
+          description: The local identifier of this panel.
+        panelUid:
+          type: integer
+          description: The global identifier of this panel.
         revisionId:
           type: integer
-          description: The panel revision of this panel instance.
+          description: The local ID of the panel revision of this panel instance.
+        revisionUid:
+          type: integer
+          description: The global ID of the panel revision of this panel instance.
         panelPosition:
           type: integer
           description: The position of the panel in the sequence revision it belongs to.
@@ -1681,7 +1714,9 @@ components:
           description: Sequence Revision shot this panel belongs to.
       required:
         - panelId
+        - panelUid
         - revisionId
+        - revisionUid
         - panelPosition
         - assetId
         - showId
@@ -1742,9 +1777,12 @@ components:
     PanelUpdateMetadataResponseItem:
       type: object
       properties:
-        id:
+        panelId:
           type: integer
-          description: The panel ID against which this metadata item is associated.
+          description: The local panel ID against which this metadata item is associated.
+        panelUid:
+          type: integer
+          description: The global panel ID against which this metadata item is associated.
         metadata:
           type: object
           additionalProperties:
@@ -1759,7 +1797,8 @@ components:
             com.myextension:status: inprogress
             com.myextension:tag: null
       required:
-        - id
+        - panelId
+        - panelUid
         - metadata
     PanelUpdateMetadataResponse:
       type: object
@@ -1788,12 +1827,19 @@ components:
           example: 12
         panelId:
           type: integer
-          description: The ID of the panel that is being tracked.
+          description: The local ID of the panel that is being tracked.
           example: 1234
+          default: 0
+        panelUid:
+          type: integer
+          description: The global ID of the panel that is being tracked.
+          example: 1234
+          default: 0
       required:
         - showId
         - sequenceId
         - panelId
+        - panelUid
     DownloadRequest:
       type: object
       properties:
@@ -1893,10 +1939,20 @@ components:
       properties:
         id:
           type: integer
-          description: The ID of the selected panel.
+          description: The local ID for the selected panel.
+          deprecated: true
+        panelId:
+          type: integer
+          description: The local ID for the selected panel.
+        panelUid:
+          type: integer
+          description: The global ID for the selected panel.
         revisionId:
           type: integer
-          description: The revision of the selected panel.
+          description: The local ID for the revision of the selected panel.
+        revisionUid:
+          type: integer
+          description: The global ID for the revision of the selected panel.
         index:
           type: integer
           description: The current index in the panel browser of the selected panel.

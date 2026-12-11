@@ -129,7 +129,7 @@ class ProjectDetails:
 
                 if rev := data.sequence_revision:
                     sequence_revision = flix_types.SequenceRevision(
-                        revision_number=rev.id,
+                        revision_number=rev.revision_id or rev.id,
                         published=rev.published,
                         comment=rev.comment or "",
                         created_date=rev.created_date,
@@ -217,12 +217,16 @@ class ActionEventPanel:
     panel_revision: int
     path: str
     metadata: dict[str, str]
+    panel_uid: int | None = None
+    panel_revision_uid: int | None = None
 
     @classmethod
     def from_dict(cls, data: models.ActionEventPanelResponse) -> Self:
         return cls(
             panel_id=data.panel_id,
+            panel_uid=data.panel_uid or None,
             panel_revision=data.panel_revision,
+            panel_revision_uid=data.panel_revision_uid or None,
             path=data.path,
             metadata={} if isinstance(data.metadata, Unset) else data.metadata.to_dict(),
         )
@@ -284,6 +288,7 @@ class PanelMetadataUpdate:
     """The metadata of a single panel, as returned after it was updated."""
 
     panel_id: int
+    panel_uid: int
     metadata: dict[str, str]
 
     @classmethod
@@ -291,7 +296,11 @@ class PanelMetadataUpdate:
         cls,
         data: models.UpdatedPanelMetadataDto | models.PanelUpdateMetadataResponseItem,
     ) -> Self:
-        return cls(panel_id=data.id, metadata=data.metadata.to_dict())
+        return cls(
+            panel_id=data.panel_id,
+            panel_uid=data.panel_uid,
+            metadata=data.metadata.to_dict(),
+        )
 
 
 @dataclasses.dataclass
@@ -384,6 +393,7 @@ class ProjectIds:
     episode_id: int | None
     sequence_id: int | None
     sequence_revision_number: int | None
+    sequence_revision_uid: int | None
 
     @classmethod
     def from_dict(cls, data: models.ProjectIdsDto) -> Self:
@@ -392,6 +402,7 @@ class ProjectIds:
             episode_id=data.episode_id or None,
             sequence_id=data.sequence_id or None,
             sequence_revision_number=data.sequence_revision_id or None,
+            sequence_revision_uid=data.sequence_revision_uid or None,
         )
 
 
@@ -400,12 +411,16 @@ class PanelSelection:
     id: int
     revision_id: int
     index: int
+    uid: int | None = None
+    revision_uid: int | None = None
 
     @classmethod
     def from_dict(cls, data: models.PanelSelectionResponse) -> Self:
         return cls(
-            id=data.id,
+            id=data.panel_id or data.id,
+            uid=data.panel_uid or None,
             revision_id=data.revision_id,
+            revision_uid=data.revision_uid or None,
             index=data.index,
         )
 
@@ -484,13 +499,17 @@ class OpenPanelData:
     origin_sbp: dict[str, Any] | None
     keyframes: list[dict[str, Any]] | None
     shot_name: str | None
+    panel_uid: int | None = None
+    revision_uid: int | None = None
 
     @classmethod
     def from_dict(cls, data: models.OpenFilePanelData) -> Self:
         return cls(
-            panel_id=data.id,
+            panel_id=data.panel_id or data.id,
+            panel_uid=data.panel_uid or None,
             panel_index=data.index,
             revision_id=data.revision_id,
+            revision_uid=data.revision_uid or None,
             asset_id=data.asset_id,
             is_animated=data.is_animated,
             source_file_asset_id=data.source_file.asset_id
@@ -640,7 +659,9 @@ class PanelRevisionDetails:
     """A panel revision in the sequence revision currently open in the Panel Browser."""
 
     panel_id: int
+    panel_uid: int
     revision_id: int
+    revision_uid: int
     panel_position: int
     asset_id: int
     created_date: dt.datetime
@@ -664,7 +685,9 @@ class PanelRevisionDetails:
     def from_dict(cls, data: models.PanelRevisionDetailsDto) -> Self:
         return cls(
             panel_id=data.panel_id,
+            panel_uid=data.panel_uid,
             revision_id=data.revision_id,
+            revision_uid=data.revision_uid,
             panel_position=data.panel_position,
             asset_id=data.asset_id,
             created_date=data.created_date,

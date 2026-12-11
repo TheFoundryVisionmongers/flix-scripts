@@ -29,6 +29,8 @@ class ActionEventPanelResponse:
             panel_id (int):
             panel_revision (int):
             path (str):
+            panel_uid (int | Unset):
+            panel_revision_uid (int | Unset):
             metadata (ActionEventPanelResponseMetadata | Unset): Arbitrary key-value metadata for the panel. Example:
                 {'ftrack:sequence_id': 9402}.
      """
@@ -36,6 +38,8 @@ class ActionEventPanelResponse:
     panel_id: int
     panel_revision: int
     path: str
+    panel_uid: int | Unset = UNSET
+    panel_revision_uid: int | Unset = UNSET
     metadata: ActionEventPanelResponseMetadata | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -51,6 +55,10 @@ class ActionEventPanelResponse:
 
         path = self.path
 
+        panel_uid = self.panel_uid
+
+        panel_revision_uid = self.panel_revision_uid
+
         metadata: dict[str, Any] | Unset = UNSET
         if not isinstance(self.metadata, Unset):
             metadata = self.metadata.to_dict()
@@ -63,6 +71,10 @@ class ActionEventPanelResponse:
             "panelRevision": panel_revision,
             "path": path,
         })
+        if panel_uid is not UNSET:
+            field_dict["panelUid"] = panel_uid
+        if panel_revision_uid is not UNSET:
+            field_dict["panelRevisionUid"] = panel_revision_uid
         if metadata is not UNSET:
             field_dict["metadata"] = metadata
 
@@ -80,6 +92,10 @@ class ActionEventPanelResponse:
 
         path = d.pop("path")
 
+        panel_uid = d.pop("panelUid", UNSET)
+
+        panel_revision_uid = d.pop("panelRevisionUid", UNSET)
+
         _metadata = d.pop("metadata", UNSET)
         metadata: ActionEventPanelResponseMetadata | Unset
         if isinstance(_metadata,  Unset) or _metadata is None:
@@ -94,6 +110,8 @@ class ActionEventPanelResponse:
             panel_id=panel_id,
             panel_revision=panel_revision,
             path=path,
+            panel_uid=panel_uid,
+            panel_revision_uid=panel_revision_uid,
             metadata=metadata,
         )
 

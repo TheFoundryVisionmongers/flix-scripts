@@ -29,8 +29,10 @@ T = TypeVar("T", bound="PanelRevisionDetailsDto")
 class PanelRevisionDetailsDto:
     """ 
         Attributes:
-            panel_id (int): The identifier of this panel.
-            revision_id (int): The panel revision of this panel instance.
+            panel_id (int): The local identifier of this panel.
+            panel_uid (int): The global identifier of this panel.
+            revision_id (int): The local ID of the panel revision of this panel instance.
+            revision_uid (int): The global ID of the panel revision of this panel instance.
             panel_position (int): The position of the panel in the sequence revision it belongs to.
             asset_id (int): The identifier for the asset associated with this panel.
             show_id (int): The show this panel belongs to.
@@ -62,7 +64,9 @@ class PanelRevisionDetailsDto:
      """
 
     panel_id: int
+    panel_uid: int
     revision_id: int
+    revision_uid: int
     panel_position: int
     asset_id: int
     show_id: int
@@ -93,7 +97,11 @@ class PanelRevisionDetailsDto:
         from ..models.panel_revision_details_dto_origin_sbp_type_0 import PanelRevisionDetailsDtoOriginSbpType0 # noqa: PLC0415
         panel_id = self.panel_id
 
+        panel_uid = self.panel_uid
+
         revision_id = self.revision_id
+
+        revision_uid = self.revision_uid
 
         panel_position = self.panel_position
 
@@ -147,7 +155,9 @@ class PanelRevisionDetailsDto:
         field_dict.update(self.additional_properties)
         field_dict.update({
             "panelId": panel_id,
+            "panelUid": panel_uid,
             "revisionId": revision_id,
+            "revisionUid": revision_uid,
             "panelPosition": panel_position,
             "assetId": asset_id,
             "showId": show_id,
@@ -181,7 +191,11 @@ class PanelRevisionDetailsDto:
         d = dict(src_dict)
         panel_id = d.pop("panelId")
 
+        panel_uid = d.pop("panelUid")
+
         revision_id = d.pop("revisionId")
+
+        revision_uid = d.pop("revisionUid")
 
         panel_position = d.pop("panelPosition")
 
@@ -256,7 +270,9 @@ class PanelRevisionDetailsDto:
 
         panel_revision_details_dto = cls(
             panel_id=panel_id,
+            panel_uid=panel_uid,
             revision_id=revision_id,
+            revision_uid=revision_uid,
             panel_position=panel_position,
             asset_id=asset_id,
             show_id=show_id,
